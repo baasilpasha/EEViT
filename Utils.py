@@ -112,7 +112,7 @@ def get_loaders_CIFAR10_224(size, batch_size, aug=True,N = 2, M = 14):
     # Add RandAugment with N, M(hyperparameter)
     if aug:  
         N = 2; M = 14;
-        transform_train.transforms.insert(0, RandAugment(N, M))
+        transform_train.transforms.insert(0, RandAugment(N, M, size))
 
     # Prepare dataset
     trainset = torchvision.datasets.CIFAR10(root='./data', train=True, download=True, transform=transform_train)
@@ -140,7 +140,7 @@ def get_loaders_imagenet(size,batch_size, aug=True,N = 2, M = 14):
     # Add RandAugment with N, M(hyperparameter)
     if aug:  
         N = 2; M = 14;
-        transform_train.transforms.insert(0, RandAugment(N, M))
+        transform_train.transforms.insert(0, RandAugment(N, M, size))
 
     imagenet_val_dataset = MyImageNetDataset(root='C:/ImagenetData/ILSVRC/Data/CLS-LOC', split='val',transform=transform_val)  
 

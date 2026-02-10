@@ -19,15 +19,15 @@ import csv
 import time
 import timm
 from timm.models import create_model
+import fastervit
 from randomaug import RandAugment
 from models.vit import ViT
-from EEViT_IPTransfomer import EEViT_IPTransformer
-from PARTransfomer import PARTransformer
-from EEViT_PARTransfomer import EEViT_PARTransformer
+from models.EEViT_IPTransfomer import EEViT_IPTransformer
+from models.PARTransfomer import PARTransformer
+from models.EEViT_PARTransfomer import EEViT_PARTransformer
 from models.swin import swin_t
 from models.cait import CaiT
-import twins
-import EEViTIPFaster
+from models import twins
 
 import Utils
 import UtilsTinyImagenet
@@ -204,6 +204,7 @@ def main():
                 trainloader, testloader = UtilsTinyImagenet.get_loaders_tiny_imagenet_224(mainDir_TinyImageNet, bs, aug=args.aug)
       
     elif args.net=="EEViTIPFaster":  # to use our EEViT-IP attention in FasterViT
+        from models import EEViTIPFaster
         net = create_model(
             'faster_vit_0_any_res',
             resolution=[224, 224],
@@ -273,10 +274,16 @@ def main():
             file_name = str(args.net) + '_CLS_token_used_last_' + str(int(args.use_cls_token_last_n_layers))+ '_layers_' + str(args.dataset) + '_' + str(int(args.n_epochs)) + '.csv'
         else:
             file_name = str(args.net) + '_NO_CLS_token_' + str(args.dataset) + '_' + str(int(args.n_epochs)) + '.csv'
-    df.to_csv('D:/Rigel/results/' + file_name, index=True)
+
+    # determine results directory (env override or project-local `results`)
+    results_dir = os.environ.get('EEVIT_RESULTS_DIR', os.path.join(os.getcwd(), 'results'))
+    os.makedirs(results_dir, exist_ok=True)
+
+    df.to_csv(os.path.join(results_dir, file_name), index=True)
 
     args_dict = vars(args)
-    with open('D:/Rigel/results/ARGS_' + file_name + '.csv', mode='w', newline='') as file:
+    args_file = 'ARGS_' + file_name
+    with open(os.path.join(results_dir, args_file), mode='w', newline='') as file:
         writer = csv.DictWriter(file, fieldnames=args_dict.keys())
         writer.writeheader()
         writer.writerow(args_dict)
